@@ -19,7 +19,7 @@
 #endif
 
 #ifdef _WIN32
-#define SM_TLIST_TEMPLATE_PREDECLARATION(x)  template class SM_EXPORT SmTList<x>
+#define SM_TLIST_TEMPLATE_PREDECLARATION(x)  template class SM_EXPORT_TEMPLATE_TYPE SmTList<x>
 #else
 #define SM_TLIST_TEMPLATE_PREDECLARATION(x) 
 #endif

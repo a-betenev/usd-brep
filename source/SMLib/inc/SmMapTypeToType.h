@@ -23,8 +23,8 @@
 
 #ifdef _WIN32
  #define SM_MAPTYPETOTYPE_TEMPLATE_PREDECLARATION(x,y)      \
-         template struct SM_EXPORT SmAssocTypeToType<x,y> ; \
-         template class  SM_EXPORT SmMapTypeToType<x,y>
+         template struct SM_EXPORT_TEMPLATE_TYPE SmAssocTypeToType<x,y> ; \
+         template class  SM_EXPORT_TEMPLATE_TYPE SmMapTypeToType<x,y>
 
 #else // no _WIN32
  #define SM_MAPTYPETOTYPE_TEMPLATE_PREDECLARATION(x,y)
@@ -139,7 +139,7 @@ NOTES:
    4. Accessors supply result in FIFO ordering based on associations made.
 ***********************************************************************/
 template<class KeyTYPE, class ValTYPE>
-class SM_EXPORT SmMapTypeToType : public SmObject
+class SM_EXPORT_TEMPLATE_TYPE SmMapTypeToType : public SmObject
 {
  protected:
   ULONG                                 m_nCount;         // number of all associations in all hash buckets

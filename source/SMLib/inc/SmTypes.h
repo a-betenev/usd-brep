@@ -40,7 +40,27 @@
 #include <stdlib.h>
 
 #if defined(_WIN32)
+// SM_IMPORT_DLL is opt-in: only a consumer compiling against a prebuilt SMLib
+// DLL defines it. Builds of SMLib itself and every existing in-tree consumer
+// leave it undefined and keep the historical dllexport behavior.
+#if defined(SM_IMPORT_DLL)
+#define SM_EXPORT   __declspec( dllimport )
+// SM_EXPORT_TEMPLATE_TYPE decorates a class template, a struct template or an
+// explicit instantiation of one, in the position after the `class`/`struct`
+// keyword. It must stay empty for an importer: every SMLib container template
+// defines its members inline in the header, and MSVC rejects an out-of-line
+// inline definition of a dllimport class member (C2491). An importer therefore
+// instantiates those templates locally, which is safe because they only reach
+// SMLib.dll through exported non-template symbols (SmObject, SmAllocator,
+// smos_*).
+//
+// This is deliberately not SM_EXPORT_TEMPLATE, which is a prefix on a whole
+// explicit-instantiation statement and so cannot carry a decl-specifier.
+#define SM_EXPORT_TEMPLATE_TYPE
+#else
 #define SM_EXPORT   __declspec( dllexport )
+#define SM_EXPORT_TEMPLATE_TYPE   __declspec( dllexport )
+#endif
 #define SM_EXPORT_TEMPLATE
 
 typedef int SmBoolean;
@@ -51,11 +71,15 @@ typedef int SmBitArray;
 #elif defined(__GNUC__) && __GNUC__ >= 4
 #define SM_EXPORT __attribute__((visibility("default")))
 #define SM_EXPORT_TEMPLATE
+// No import/export asymmetry on this platform, so a template type is decorated
+// exactly like a non-template one and the emitted visibility is unchanged.
+#define SM_EXPORT_TEMPLATE_TYPE __attribute__((visibility("default")))
 #define SmBoolean int
 #define SmBitArray int
 #else
 #define SM_EXPORT
 #define SM_EXPORT_TEMPLATE
+#define SM_EXPORT_TEMPLATE_TYPE
 #define SmBoolean int
 #define SmBitArray int
 #endif
@@ -63,6 +87,10 @@ typedef int SmBitArray;
 #if !defined(SM_EXPORT)
 #define SM_EXPORT
 #define SM_EXPORT_TEMPLATE
+#endif
+
+#if !defined(SM_EXPORT_TEMPLATE_TYPE)
+#define SM_EXPORT_TEMPLATE_TYPE
 #endif
 
 //BASETYPES is defined when windef.h is called

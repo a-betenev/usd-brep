@@ -44,15 +44,15 @@
 // Eliminate linux error (maybe belongs elsewhere?)
 #define __int64 long long
 
-// contains: template<class TYPE> class SM_EXPORT SmHashTable  - bucket and item organization to represent a bucket sort.
+// contains: template<class TYPE> class SM_EXPORT_TEMPLATE_TYPE SmHashTable  - bucket and item organization to represent a bucket sort.
 //                                                               The Bucket/Item structure is an organized tree of SmBucketItems
-//           template<class TYPE> class SM_EXPORT SmBucketItem - container class with 
+//           template<class TYPE> class SM_EXPORT_TEMPLATE_TYPE SmBucketItem - container class with 
 //                                                                 . ptrs to other SmBucketItems representing the bucket list organization
 //                                                                 . an item ptr to the thing being put into buckets
 //           
-//           template<class TYPE> class SM_EXPORT SmPointItem - container class holding an item and the item's
+//           template<class TYPE> class SM_EXPORT_TEMPLATE_TYPE SmPointItem - container class holding an item and the item's
 //                                                              tolerant associated point position
-//           template<class TYPE> class SM_EXPORT SmObjsInVoxels - a use of the SmHashTable in which
+//           template<class TYPE> class SM_EXPORT_TEMPLATE_TYPE SmObjsInVoxels - a use of the SmHashTable in which
 //                                                                 buckets are voxels and the items in
 //                                                                 buckets are objs associated with a 
 //                                                                 tolerant position. This implementation
@@ -246,7 +246,7 @@ NOTES: 1. SmPointItem is used when the BucketItems of a HashTable are
        5. Becuase of the the SmObjsInVoxels memory management and the Dump() method
           Only use TYPEs in SmObjsInVoxels which are pointers to Types
 ***********************************************************************/
-template<class TYPE> class SM_EXPORT SmPointItem 
+template<class TYPE> class SM_EXPORT_TEMPLATE_TYPE SmPointItem 
 {
  public:
    TYPE        m_sTgtItem      = NULL ;              // the object being hashed
@@ -318,8 +318,8 @@ inline void SmPointItem<TYPE>::Dump(ULONG lLabel, ULONG lIndent) const
 SM_TARRAY_TEMPLATE_PREDECLARATION(SmVertex*);                  // already in SmTArray.h
 SM_TARRAY_TEMPLATE_PREDECLARATION(SmVertexProps*);             // already in SmVertexProps.h
 
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmPointItem<SmVertex*> ;
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmPointItem<SmVertexProps*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmPointItem<SmVertex*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmPointItem<SmVertexProps*> ;
 
 SM_TARRAY_TEMPLATE_PREDECLARATION(SmPointItem<SmVertex*>);
 SM_TARRAY_TEMPLATE_PREDECLARATION(SmPointItem<SmVertex*>*);
@@ -353,7 +353,7 @@ NOTES:
      b. class TYPE has no virtual functions.  (gwc: It's ok when TYPE is a pointer to a Type with virtual functions.)
 
 ***********************************************************************/
-template<class TYPE> class SM_EXPORT SmBucketItem 
+template<class TYPE> class SM_EXPORT_TEMPLATE_TYPE SmBucketItem 
 {
  protected:
   SmBucketItem<TYPE> * m_pNextUsedBucket = NULL ;              // linked list pointer to next used bucket's 1st BucketItem in the HashTable 
@@ -499,11 +499,11 @@ inline void SmBucketItem<TYPE>::Dump(ULONG lLabel, ULONG lIndent) const
   
 } // end SmBucketItem<TYPE>::Dump
 
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmBucketItem<SmVertex*> ;
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmBucketItem<SmVertexProps*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmBucketItem<SmVertex*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmBucketItem<SmVertexProps*> ;
 
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmBucketItem<SmPointItem<SmVertex*>*> ;
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmBucketItem<SmPointItem<SmVertexProps*>*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmBucketItem<SmPointItem<SmVertex*>*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmBucketItem<SmPointItem<SmVertexProps*>*> ;
 //SM_EXPORT_TEMPLATE template class SM_EXPORT SmBucketItem<SmPointItem<SmVertex*>> ;
 //SM_EXPORT_TEMPLATE template class SM_EXPORT SmBucketItem<SmPointItem<SmVertexProps*>> ;
 
@@ -625,7 +625,7 @@ EXAMPLE - HASHTABLE'S DIRECTED TREE STRUCTURE:
            "UsedBucketCount ["last used Bucket 1st_BucketItem" ]
                 bucket"      
 ***********************************************************************/
-template<class TYPE> class SM_EXPORT SmHashTable 
+template<class TYPE> class SM_EXPORT_TEMPLATE_TYPE SmHashTable 
 {                                
  protected:                      
   SmTArray<SmBucketItem<TYPE> *> m_sBuckets ;               // Array of buckets; bucket = linked BucketItem list, sized:[lBucketCount] in the constructor.
@@ -1500,10 +1500,10 @@ inline void SmHashTable<TYPE>::DumpBuckets
   
 } // end SmHashTable<TYPE>::DumpBuckets for array of BucketIndices
 
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmHashTable<SmVertex*> ;
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmHashTable<SmVertexProps*> ;
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmHashTable<SmPointItem<SmVertex*>*> ;
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmHashTable<SmPointItem<SmVertexProps*>*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmHashTable<SmVertex*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmHashTable<SmVertexProps*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmHashTable<SmPointItem<SmVertex*>*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmHashTable<SmPointItem<SmVertexProps*>*> ;
 
 SM_TARRAY_TEMPLATE_PREDECLARATION(SmHashTable<SmVertex*>);
 SM_TARRAY_TEMPLATE_PREDECLARATION(SmHashTable<SmVertex*>*);
@@ -1530,7 +1530,7 @@ NOTES: 1. The SmObjsInVoxels obj has methods:
             TYPE
            do not have virtual functions.  It's ok if TYPE is a pointer to a Type that does have virtual functions.
 ***********************************************************************/
-template<class TYPE> class SM_EXPORT SmObjsInVoxels 
+template<class TYPE> class SM_EXPORT_TEMPLATE_TYPE SmObjsInVoxels 
 {
   protected:
     SmHashTable<SmPointItem<TYPE>*> m_sHashTable ;   // HashTable: One Bucket  == One Voxel 
@@ -2826,8 +2826,8 @@ inline SmDisplayList * SmObjsInVoxels<TYPE>::Draw
 
 } // end SmObjsInVoxels<TYPE>::Draw
 
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmObjsInVoxels<SmVertex*> ;
-SM_EXPORT_TEMPLATE template class SM_EXPORT SmObjsInVoxels<SmVertexProps*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmObjsInVoxels<SmVertex*> ;
+SM_EXPORT_TEMPLATE template class SM_EXPORT_TEMPLATE_TYPE SmObjsInVoxels<SmVertexProps*> ;
 
 SM_TARRAY_TEMPLATE_PREDECLARATION(SmObjsInVoxels<SmVertex*>);
 SM_TARRAY_TEMPLATE_PREDECLARATION(SmObjsInVoxels<SmVertex*>*);

@@ -1,0 +1,23 @@
+# SMLib CMake package configuration.
+#
+# TBB is always a private dependency of SMLib and, with the default
+# SMLIB_USE_TBB=OFF, is not used at all: no installed SMLib header includes a TBB
+# header and the shipped SMLib.dll imports no TBB library. Importing this package
+# therefore never requires find_package(TBB). When SMLib was built with
+# SMLIB_USE_TBB=ON, SMLIB_INSTALL_TBB_RUNTIME stages tbb12.dll next to the SMLib
+# binary so it resolves at load time.
+#
+# SMLibSDKInfo.cmake below records the toolchain, C++ standard, CRT and allocator
+# model this SDK was compiled with. Compare those against your own before
+# assuming ABI compatibility.
+
+@PACKAGE_INIT@
+
+include ("${CMAKE_CURRENT_LIST_DIR}/SMLibTargets.cmake")
+
+# Records the toolchain, C++ standard, CRT and TBB version this SDK was built
+# with. Consumers linking SMLib into their own shared library should compare
+# these against their own settings before assuming ABI compatibility.
+include ("${CMAKE_CURRENT_LIST_DIR}/SMLibSDKInfo.cmake")
+
+check_required_components (SMLib)

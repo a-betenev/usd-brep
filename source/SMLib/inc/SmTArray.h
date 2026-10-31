@@ -29,7 +29,7 @@
 #endif
 
 #ifdef _WIN32
-#define SM_TARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT SmTArray<x>
+#define SM_TARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT_TEMPLATE_TYPE SmTArray<x>
 #else
 #define SM_TARRAY_TEMPLATE_PREDECLARATION(x)
 #endif
@@ -124,7 +124,7 @@ Example 3: Another optimization - allocate a temporary array with memory
                     SmTArray<SmEdgeuse*> sEdgeuses(64,sEUData);    // object pointer array with room for 64 elems on the stack
 
 ***********************************************************************/
-template<class TYPE> class SM_EXPORT SmTArray : public SmObject
+template<class TYPE> class SM_EXPORT_TEMPLATE_TYPE SmTArray : public SmObject
 {
  friend class SmMemBlockMgr;
 

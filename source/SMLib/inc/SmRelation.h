@@ -23,7 +23,7 @@
 
 #ifdef _WIN32
 #define SM_RELATION_TEMPLATE_PREDECLARATION(x,y)  \
-template class SM_EXPORT SmRelation<x,y>; 
+template class SM_EXPORT_TEMPLATE_TYPE SmRelation<x,y>; 
 #else
 #define SM_RELATION_TEMPLATE_PREDECLARATION(x,y)
 #endif

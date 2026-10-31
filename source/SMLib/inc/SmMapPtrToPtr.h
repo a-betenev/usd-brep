@@ -28,7 +28,7 @@
 
  ***********************************************************************/
 template<class KeyTYPE, class ValTYPE>
-class SM_EXPORT SmMapPtrToPtr final : public SmObject
+class SM_EXPORT_TEMPLATE_TYPE SmMapPtrToPtr final : public SmObject
 {
 private:
   static_assert(std::is_pointer<KeyTYPE>::value == false, _T(""));
@@ -98,7 +98,7 @@ private:
  ***********************************************************************/
 
 template<class KeyTYPE, class ValTYPE>
-class SM_EXPORT SmMapPtrToPtrs final : public SmObject
+class SM_EXPORT_TEMPLATE_TYPE SmMapPtrToPtrs final : public SmObject
 {
 private:
   static_assert(std::is_pointer<KeyTYPE>::value == false, _T(""));

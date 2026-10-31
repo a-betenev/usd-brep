@@ -446,7 +446,7 @@ template<class TYPE> class SmProbArray
 } ; // end template<class TYPE> class SmProbArray
 
 #ifdef _WIN32
-#define SM_PROB_ARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT SmProbArray<x>
+#define SM_PROB_ARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT_TEMPLATE_TYPE SmProbArray<x>
   SM_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmVertexProps) ;
   SM_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmEdgeProps) ;
   SM_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmLoopProps) ;
@@ -652,7 +652,7 @@ template<class TYPE> class SmPairProbArray : public SmProbArray<TYPE>
 } ; // end template<class TYPE> class SmPairProbArray
 
 #ifdef _WIN32
-#define SM_COIN_PROB_ARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT SmPairProbArray<x>
+#define SM_COIN_PROB_ARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT_TEMPLATE_TYPE SmPairProbArray<x>
   SM_COIN_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmVertexProps) ;
   SM_COIN_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmEdgeProps) ;
   SM_COIN_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmLoopProps) ;
@@ -823,7 +823,7 @@ template<class TYPE> class SmMixedProbArray : public SmProbArray<TYPE>
 } ; // end template<class TYPE> class SmMixedProbArray
 
 #ifdef _WIN32
-#define SM_MIXED_PROB_ARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT SmMixedProbArray<x>
+#define SM_MIXED_PROB_ARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT_TEMPLATE_TYPE SmMixedProbArray<x>
   SM_MIXED_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmVertexProps) ;
   SM_MIXED_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmEdgeProps) ;
   SM_MIXED_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmLoopProps) ;
@@ -982,7 +982,7 @@ template<class TYPE> class SmTriedProbArray : public SmProbArray<TYPE>
 } ; // end template<class TYPE> class SmTriedProbArray
 
 #ifdef _WIN32
-#define SM_TRIED_PROB_ARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT SmTriedProbArray<x>
+#define SM_TRIED_PROB_ARRAY_TEMPLATE_PREDECLARATION(x) template class SM_EXPORT_TEMPLATE_TYPE SmTriedProbArray<x>
   SM_TRIED_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmVertexProps) ;
   SM_TRIED_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmEdgeProps) ;
   SM_TRIED_PROB_ARRAY_TEMPLATE_PREDECLARATION(SmLoopProps) ;

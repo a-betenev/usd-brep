@@ -31,7 +31,7 @@
 
 #ifdef _WIN32
 #define SM_SARRAY_TEMPLATE_PREDECLARATION(x)  \
-template class SM_EXPORT SmSArray<x>;
+template class SM_EXPORT_TEMPLATE_TYPE SmSArray<x>;
 #else
 #define SM_SARRAY_TEMPLATE_PREDECLARATION(x)
 #endif
