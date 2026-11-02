@@ -73,6 +73,13 @@ path in SMLib is compiled out and SMLib.dll has no TBB runtime dependency.")
 set (SMLIB_TBB_DIR "" CACHE PATH
      "TBB CMake package directory. Empty means search the standard prefixes.")
 
+set (SMLIB_BUILD_HISTORY_TEST OFF CACHE BOOL
+     "Build SmHistoryTest, a native executable that exercises the \
+SmModelingHistorySink extension against the kernel it collects from. Off by \
+default because it tests the extension rather than shipping with the SDK, and \
+because it links the kernel directly and so has to be rebuilt whenever the \
+kernel is. Requires SM_HISTORY_VERSION to be defined in inc/SmConfig.h.")
+
 # --------------------------------------------------------------------------------
 # Dependency: oneTBB (optional, off by default)
 #
@@ -357,6 +364,27 @@ install (FILES "${CMAKE_CURRENT_BINARY_DIR}/SMLibConfig.cmake"
 set (SMLIB_SDK_CXX_STANDARD 17)
 set (SMLIB_SDK_VERSION_STRING "10.0.0")
 
+# --------------------------------------------------------------------------------
+# The modeling-history extension
+#
+# SM_HISTORY_VERSION in inc/SmConfig.h is what a consumer tests with #ifdef to
+# tell a history-capable kernel from an unpatched one reporting the same
+# SM_VERSION_NUMBER. Read out of the header rather than written down here, so
+# that the recorded value cannot drift from the one this SDK was actually built
+# with -- a drift in either direction is the exact failure the macro exists to
+# prevent.
+# --------------------------------------------------------------------------------
+
+set (SMLIB_SDK_HISTORY_VERSION 0)
+file (STRINGS "${SMLIB_ROOT}/inc/SmConfig.h" _smlib_history_line
+      REGEX "^[ \t]*#define[ \t]+SM_HISTORY_VERSION[ \t]+[0-9]+")
+if (_smlib_history_line)
+  string (REGEX REPLACE "^[ \t]*#define[ \t]+SM_HISTORY_VERSION[ \t]+([0-9]+).*$" "\\1"
+          SMLIB_SDK_HISTORY_VERSION "${_smlib_history_line}")
+endif()
+unset (_smlib_history_line)
+message (STATUS "SMLib: SM_HISTORY_VERSION ${SMLIB_SDK_HISTORY_VERSION}")
+
 # Provenance is read from the checkout rather than written down, because a
 # recorded constant silently goes stale on the next commit. The dirty flag is
 # what makes an SDK built from uncommitted local edits distinguishable from one
@@ -432,7 +460,49 @@ set (SMLIB_SDK_CONSUMER_DEFINES \"${SMLIB_ABI_CONSUMER_DEFINES}\")
 # undefining whatever the consumer's own build system set.
 set (SMLIB_SDK_UNICODE          ${SMLIB_UNICODE})
 set (SMLIB_SDK_UNICODE_OPTIONS  \"${_smlib_sdk_unicode_options_record}\")
+# The modeling-history extension this SDK carries, 0 when it carries none. A
+# consumer should still gate on the SM_HISTORY_VERSION macro at compile time;
+# this is the record of what was actually built, for a build system that has to
+# decide before compiling anything.
+set (SMLIB_SDK_HISTORY_VERSION  ${SMLIB_SDK_HISTORY_VERSION})
 ")
 
 install (FILES "${CMAKE_CURRENT_BINARY_DIR}/SMLibSDKInfo.cmake"
          DESTINATION "${SMLIB_INSTALL_CMAKE_DIR}")
+
+# --------------------------------------------------------------------------------
+# Native test of the modeling-history extension
+#
+# Separate from the library and off by default. It is not part of the SDK, and
+# the two places it might otherwise have lived are both wrong: the Premake tests
+# under tests/ need the SM_API layer this build does not produce, and a consumer
+# of the SDK cannot see a bridge ID at all, since the whole point of consuming
+# SMLib through a facade is that the facade hides it.
+# --------------------------------------------------------------------------------
+
+if (SMLIB_BUILD_HISTORY_TEST)
+  if (SMLIB_SDK_HISTORY_VERSION EQUAL 0)
+    message (FATAL_ERROR
+      "SMLIB_BUILD_HISTORY_TEST is ON but inc/SmConfig.h does not define \
+SM_HISTORY_VERSION, so this checkout has no SmModelingHistorySink to test.")
+  endif()
+
+  add_executable (SmHistoryTest "${SMLIB_ROOT}/history_test/SmHistoryTest.cpp")
+
+  # Linked through the alias so the test compiles the headers the way an
+  # external consumer does -- SM_IMPORT_DLL, the pinned ABI definitions and the
+  # narrow TCHAR options all arrive as interface properties rather than being
+  # restated here, where they could disagree with the kernel.
+  target_link_libraries (SmHistoryTest PRIVATE SMLib::SMLib)
+
+  set_target_properties (SmHistoryTest PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF)
+
+  if (MSVC)
+    target_compile_options (SmHistoryTest PRIVATE /utf-8 /W3 /EHsc)
+  endif()
+
+  add_dependencies (SmHistoryTest SMLib)
+endif()

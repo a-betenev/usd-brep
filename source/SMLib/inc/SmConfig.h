@@ -32,6 +32,20 @@
 #define SM_VERSION_NUMBER 100000
 #define SM_VERSION_DATE "10/02/26"
 
+// SM_HISTORY_VERSION identifies the modeling-history extension carried by this
+// build, independently of SM_VERSION_NUMBER. It exists because the two are not
+// the same question: an unpatched 10.0.0 kernel and a history-capable 10.0.0
+// kernel report the same SM_VERSION_NUMBER, and a consumer that advertised
+// operation history on the strength of that alone would be advertising something
+// the kernel cannot deliver. SM_HISTORY_VERSION 1 = SmModelingHistorySink with
+// bridge entity IDs, transport records from the notification stream and explicit
+// semantic origin records. 2 = identities that survive the destruction of the
+// entity they name and the reuse of its address, which is what an operation that
+// consumes its input needs before a consumer can ask what became of it. A build
+// without the extension does not define it at all, so detection is #ifdef rather
+// than a comparison against zero.
+#define SM_HISTORY_VERSION 2
+
 // Typical user compile options are:
 //#define SM_NO_DEBUG_CODE
 //#define SM_NO_GFX_OUTPUT_CODE

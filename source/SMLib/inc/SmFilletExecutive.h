@@ -29,6 +29,8 @@
 #include <SmTrackTopologyChanges.h>
 #endif
 
+class SmModelingHistorySink ;
+
 // GWC:BIND_TEMPLATE_MOVE   SM_TARRAY_TEMPLATE_PREDECLARATION(SmFilletErrorType) ;
 // due to UNIX problems...leave it here
 SM_TARRAY_TEMPLATE_PREDECLARATION(SmFilletErrorType) ;
@@ -259,6 +261,10 @@ protected:
   SmFilletErrorInfo         m_sErrorInfo;         // Object to hold info about
                                                   //   fillet errors
 
+  SmModelingHistorySink   * m_pHistory;           // Collector for the provenance of this operation, or NULL.
+                                                  //   Defaulted from the context's user notification slot at
+                                                  //   construction; every hook is skipped when it is NULL.
+
 public:
   // constructor
   SmFilletExecutive
@@ -269,6 +275,12 @@ public:
 
   // destructor
   virtual ~SmFilletExecutive();
+
+  // Overrides the collector defaulted at construction. Passing NULL turns the
+  // hooks off. The sink must outlive this executive, for the same reason the
+  // context it was built with must: both are held by reference, not owned.
+  void SetHistorySink(SmModelingHistorySink * pHistory) { m_pHistory = pHistory ; }
+  SmModelingHistorySink * GetHistorySink() const { return m_pHistory ; }
 
   // User level:
   // Same parameters on each edge.

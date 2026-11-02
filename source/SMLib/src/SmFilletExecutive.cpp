@@ -23,6 +23,7 @@
 //  #include <SmCFace.h>
 #include <SmAssertArray.h>
 #include <SmAttribute.h>
+#include <SmModelingHistorySink.h>
 
 //#define VALIDATE_TOPOLOGY 1
 
@@ -520,6 +521,8 @@ SmFilletExecutive::SmFilletExecutive
   m_sErrorInfo.m_pFilExec = this;
 
   m_iDebugLevel = 0;
+
+  m_pHistory = SmModelingHistorySink::GetInstalled(crContext);
 
 } // end SmFilletExecutive::SmFilletExecutive constructor
 
@@ -1935,6 +1938,63 @@ SmBoolean bDebugMe = FALSE;
 } // end SmFilletExecutive::CreateFilletCorners
 
 /*******************************************************************//**
+PURPOSE: Attribute to a seed entity every face that appeared in a brep
+   across one fillet producer call.
+
+NOTES: The producers place their faces in m_pFilletBrep without returning
+   them. SmFilletGeom::MakeFaceBrep holds the face it made in a local, and
+   on its model-space trimming branch that local stays NULL because
+   SmTrimmingTools::TrimSurfaceWithModelSpaceCurves reports no face at all;
+   SmFilletCorner::CalcCornerGeom goes further and calls MakeFaceBrep()
+   itself. So there is no out-parameter to add that would cover every
+   route, and the difference in the brep's face list is what identifies the
+   faces whichever way they were made.
+
+   A linear search of the before-list is what this costs. It is run once
+   per fillet strip and once per corner patch, against a brep that at that
+   point holds only the faces the fillet has made, so it is small next to
+   the surface computation it follows.
+***********************************************************************/
+static void sm_AttributeNewFaces(SmModelingHistorySink * pHistory,
+                                 SmHistoryOriginKind     eKind,
+                                 SmBrep                * pBrep,
+                           const SmTArray<SmFace*>   & crBefore,
+                           const SmObject            * cpSeed1,
+                           const SmObject            * cpSeed2 = NULL)
+{
+  if (pHistory == NULL || pBrep == NULL) { return ; }
+
+  SmTArray<SmFace*> sAfter;
+  pBrep->GetFaces(sAfter);
+
+  for (ULONG ii=0; ii<sAfter.GetSize(); ii++)
+    {
+      SmFace *pFace = sAfter[ii];
+      ULONG lFound = 0;
+      if (pFace == NULL || crBefore.FindElement(pFace,lFound)) { continue ; }
+
+      pHistory->AddOrigin(eKind, pFace, cpSeed1, cpSeed2);
+    }
+} // end sm_AttributeNewFaces
+
+/*******************************************************************//**
+PURPOSE: The brep edge a fillet solver is rolling along, or NULL.
+
+NOTES: A solver's edgeuses are optional -- SmFilletSolver::Draw() tests
+   m_pEdgeuses[0] against NULL before using it, and surface-surface
+   filleting builds solvers that are not tied to a target brep edge at
+   all. AddOrigin() ignores a NULL source, so returning one here is what
+   lets the same hook serve both routes.
+***********************************************************************/
+static const SmEdge * sm_SolverSeedEdge(SmFilletSolver * pSolver)
+{
+  if (pSolver == NULL) { return NULL ; }
+
+  SmEdgeuse * pEdgeuse = pSolver->GetEdgeuse(0);
+  return (pEdgeuse != NULL) ? pEdgeuse->GetEdge() : NULL ;
+} // end sm_SolverSeedEdge
+
+/*******************************************************************//**
 PURPOSE: This routine create fillets and their topologies in m_pFilletBrep
     for the geometry in m_pTargetBrep. 
 
@@ -2498,6 +2558,11 @@ SmStatus SmFilletExecutive::CreateFilletBrep
     {
       SmFilletCorner * pCorner = m_vFilletCorners[cornerIdx];
 
+      // CalcCornerGeom() builds the corner patch faces into m_pFilletBrep
+      // itself, so this is where their provenance has to be recorded.
+      SmTArray<SmFace*> sFacesBeforeCorner;
+      if (m_pHistory) { m_pFilletBrep->GetFaces(sFacesBeforeCorner); }
+
       // Build Corner->FilletSurface and store that in pCorner->m_vSurfaces
       if(SM_SUCCESS != pCorner->CalcCornerGeom())
         {
@@ -2510,6 +2575,9 @@ SmStatus SmFilletExecutive::CreateFilletBrep
                            _T("Fillet Corner Error: Corner Geometry Computation Failure") );
           FILEXEC_CORNER_ERR(pCorner,_T("Corner Geometry Computation Failure"));
         }
+
+      sm_AttributeNewFaces(m_pHistory, SM_HO_FILLET_CORNER, m_pFilletBrep,
+                           sFacesBeforeCorner, pCorner->GetFilletedVertex());
       
       // Create Face (and Edges and Verts) in m_pFilletBrep from this m_pFilletSurface with call to pBrep->MakeFaceWithCurves()
       //if (pCorner->MakeFaceBrep(m_pFilletBrep) != SM_SUCCESS) 
@@ -2569,6 +2637,11 @@ SmStatus SmFilletExecutive::CreateFilletBrep
         {
           SmFilletGeom * pFilletGeom = pFilSolver->m_vFilletGeoms[i];
 
+          // MakeFaceBrep() puts the strip face in m_pFilletBrep and does not
+          // hand it back, so this is where its provenance has to be recorded.
+          SmTArray<SmFace*> sFacesBeforeStrip;
+          if (m_pHistory) { m_pFilletBrep->GetFaces(sFacesBeforeStrip); }
+
           // Create Face (and Edges and Verts) in m_pFilletBrep from this m_pFilletSurface with call to pBrep->MakeFaceWithCurves()
           if ( pFilletGeom->MakeFaceBrep(m_pFilletBrep) != SM_SUCCESS )
             {
@@ -2577,6 +2650,9 @@ SmStatus SmFilletExecutive::CreateFilletBrep
                                               _T("Fillet Surface Computation Failure: Fillet Face Creation Error") );
               FILEXEC_SOLVER_ERR( pFilSolver,_T("Fillet Face Creation Error") );
             }
+
+          sm_AttributeNewFaces(m_pHistory, SM_HO_FILLET_STRIP, m_pFilletBrep,
+                               sFacesBeforeStrip, sm_SolverSeedEdge(pFilSolver));
         }
 #ifdef SM_DEBUG_CODE
       if (iDebugLevel > 0 ) 
@@ -3848,7 +3924,13 @@ SmStatus SmFilletExecutive::DoSurfaceFilleting
             { continue; }
 
           // Create Face (and Edges and Verts) in m_pFilletBrep from this m_pFilletSurface with call to pBrep->MakeFaceWithCurves()
+          SmTArray<SmFace*> sFacesBeforeStrip;
+          if (m_pHistory) { m_pFilletBrep->GetFaces(sFacesBeforeStrip); }
+
           SER(pFilletGeom->MakeFaceBrep(m_pFilletBrep));
+
+          sm_AttributeNewFaces(m_pHistory, SM_HO_FILLET_STRIP, m_pFilletBrep,
+                               sFacesBeforeStrip, sm_SolverSeedEdge(pFilletSolver));
 
         } // end iter every FilletGeom
     } // end iter every FilletSolver

@@ -33,3 +33,14 @@ stays true. This file only says where to look.
 | What | Where it is | Where it is explained |
 | --- | --- | --- |
 | `sm_FormatBrepAssertReports` | `source/SMLib/inc/SmBrepAssertDump.h`, `source/SMLib/src/SmBrepAssertDump.cpp` | the file header of `SmBrepAssertDump.h`: why the read-back has to live inside the kernel, and how the message is narrowed |
+
+## Recovering the history of a modeling operation
+
+| What | Where it is | Where it is explained |
+| --- | --- | --- |
+| The collector, its two record kinds and how they compose | `source/SMLib/inc/SmModelingHistorySink.h`, `source/SMLib/src/SmModelingHistorySink.cpp` | the file header of `SmModelingHistorySink.h`: why `SmTrackTopologyChanges` is not enough, transport versus origin records, `ResolveForward`, and how the sink installs |
+| Which notifications are recorded and which are skipped | the `Execute()` switch in `SmModelingHistorySink.cpp` | the file header of `SmModelingHistorySink.cpp`, and the comment at each skipped case |
+| Identity across destruction and address reuse | `IdOf()`, `IdFor()` and `FirstIdOf()` | the comments on those three methods: which caller wants which answer, and why |
+| Capability detection | `SM_HISTORY_VERSION` in `source/SMLib/inc/SmConfig.h` | the comment above the `#define`: why this is not `SM_VERSION_NUMBER`, and what each value means |
+| Producer hooks that record where a face came from | `SmOffsetExecutive`, `SmFilletExecutive` | the comment on `SmModelingHistorySink::GetInstalled()`, and the comment at each hook site |
+| The native test | `source/SMLib/history_test/SmHistoryTest.cpp`, built by `SMLIB_BUILD_HISTORY_TEST` | the comments in the test, including why the address-reuse case is written to be repeatable |

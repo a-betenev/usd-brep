@@ -20,6 +20,7 @@
 #include <SmPlane.h>
 #include <SmTrimmingTools.h>
 #include <SmAssertArray.h>
+#include <SmModelingHistorySink.h>
 
 #ifdef SM_DEBUG_CODE
 #include <SmTopologyTraverser.h>
@@ -53,7 +54,8 @@ SmOffsetExecutive::SmOffsetExecutive
    m_vEToF(crContext), 
    m_vVToF(crContext), 
    m_vBlendToFaces(crContext), 
-   m_vSurfExtSurf(*(new (crContext) SmMapPtrToPtr<SmSurface, SmSurface>(&crContext)))
+   m_vSurfExtSurf(*(new (crContext) SmMapPtrToPtr<SmSurface, SmSurface>(&crContext))),
+   m_pHistory(SmModelingHistorySink::GetInstalled(crContext))
   { }
 
 /*******************************************************************//**
@@ -505,6 +507,7 @@ SmBoolean bDrawFaces = FALSE;
 
           // map InfiniteRegion bounding pFU to NewFace and map their edgeuses to one another
           m_vFUToF.RelatePair(pFU,pNewFace);
+          if (m_pHistory) { m_pHistory->AddOrigin(SM_HO_RETAINED_WALL, pNewFace, pOrigFace, pFU) ; }
           SER(MapEdgeuses(pFU,pNewFace));
 
 #ifdef SM_DEBUG_CODE
@@ -831,6 +834,7 @@ SmBoolean bDebugMe2 = FALSE;
 
       // register vertex/newFace pair
       m_vVToF.RelatePair( sVertices[ii], pNewFace );
+      if (m_pHistory) { m_pHistory->AddOrigin(SM_HO_OFFSET_VERT_CAP, pNewFace, sVertices[ii]) ; }
 
 #ifdef SM_DEBUG_CODE
       // draw originalBrep(blue), offsetBrep(green), newFace(cyan), newSurface(yellow)
@@ -2948,6 +2952,7 @@ static ULONG lDebugCount = 0 ;
         pNewSurface->GetNaturalUVDomain(),pNewFace));
 
     m_sClosingFaces.Add( pNewFace );  // [B549]
+    if (m_pHistory) { m_pHistory->AddOrigin(SM_HO_SIDEWALL, pNewFace, pEdgeuse, pEdgeuse->GetEdge()) ; }
 
 #ifdef SM_DEBUG_CODE
 SmBoolean bDebugMe2 = FALSE;
@@ -3186,6 +3191,7 @@ static ULONG lDebugCount = 0 ;
       // map origEdge to its offset capFaces
       sNewFaces.Add(pNewFace) ;
       m_vEToF.RelatePair(pEdge,pNewFace) ;
+      if (m_pHistory) { m_pHistory->AddOrigin(SM_HO_OFFSET_EDGE_CAP, pNewFace, pEdge, pEdgeuse) ; }
 
 // Remove Composites
 //    // map origEdge to its offset capFaces
@@ -3337,6 +3343,7 @@ SmBoolean bDebugMe = FALSE;
             SER(m_pOffsetBrep->CreateFaceFromSurface(pNewSurface,
                 pNewSurface->GetNaturalUVDomain(),pNewFace));
             m_vEToF.RelatePair(pEdge,pNewFace);
+            if (m_pHistory) { m_pHistory->AddOrigin(SM_HO_OFFSET_EDGE_CAP, pNewFace, pEdge, pGapEU) ; }
             SER(m_vBlendToFaces.RelateToMany(pNewFace,sBlendedFaces));
         }
 
@@ -4096,6 +4103,7 @@ static ULONG lDebugCount = 0 ;
       SM_ASSERT(pNewF->IsKindOf(SmFace_TYPE)) ;
       SM_ASSERT(pFU->IsKindOf(SmFaceuse_TYPE)) ;
       m_vFUToF.RelatePair(pFU,pNewF);
+      if (m_pHistory) { m_pHistory->AddOrigin(SM_HO_OFFSET_FACE, pNewF, pFU, pFU->GetFace()) ; }
       SER(MapEdgeuses(pFU,pNewF));
     }
 

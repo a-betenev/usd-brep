@@ -33,6 +33,8 @@
 #include <SmAttribute.h>
 #endif
 
+class SmModelingHistorySink ;
+
 SM_RELATION_TEMPLATE_PREDECLARATION(SmFaceuse,SmFace)
 SM_RELATION_TEMPLATE_PREDECLARATION(SmEdgeuse,SmEdgeuse)
 SM_RELATION_TEMPLATE_PREDECLARATION(SmEdge,SmFace)
@@ -148,6 +150,10 @@ protected:
   SmRelation<SmVertex,SmFace>     m_vVToF;              // map origVertices to CapFaces created to fill gaps created by offsetting surfaces from the vertex
   SmRelation<SmFace,SmFace>       m_vBlendToFaces;
   SmMapPtrToPtr<SmSurface, SmSurface> & m_vSurfExtSurf;
+  SmModelingHistorySink         * m_pHistory;           // Collector for the provenance of this operation, or NULL.
+                                                        //  Defaulted from the context's user notification slot at
+                                                        //  construction; NULL when nothing is installed there, in
+                                                        //  which case every hook below is skipped.
 
 public:
 
@@ -220,6 +226,14 @@ public:
       m_pShellFaces = new (m_crContext) SmTArray<SmFace*>(m_crContext);
       m_pShellFaces->Append(rFaces);
     }
+
+  // Overrides the collector defaulted at construction. Passing NULL turns the
+  // hooks off, which is what a caller that wants the transport records the
+  // notification stream already supplies, but not the semantic ones, does.
+  // The sink must outlive this executive, for the same reason the context it
+  // was built with must: both are held by reference, not owned.
+  void SetHistorySink       (SmModelingHistorySink * pHistory) { m_pHistory = pHistory ; }
+  SmModelingHistorySink * GetHistorySink() const { return m_pHistory ; }
 
 
   // Internals:
