@@ -506,3 +506,44 @@ SM_HISTORY_VERSION, so this checkout has no SmModelingHistorySink to test.")
 
   add_dependencies (SmHistoryTest SMLib)
 endif()
+
+# --------------------------------------------------------------------------------
+# A fillet diagnostic driver
+#
+# Separate from the library and off by default, for the same reason as the history
+# test. It runs one fillet on a body it builds itself or reads from a file, which
+# tells a kernel refusal or crash apart from anything the caller did to the body.
+# The switches are documented in the driver's own header.
+#
+# Nothing from tests/prog_test is built, and the driver does not call into it. It
+# cannot: prog_test.cpp wants _build/generated/SmGitBranch.h and smAdvancedTest.cpp
+# wants machineBrep.h, neither of which is in a source checkout, and since Release
+# 2.0.0 the test sources also call prog_test_accumulate_status, which is defined
+# only in prog_test.cpp. Compiling any of them without it does not link.
+# --------------------------------------------------------------------------------
+
+option (SMLIB_BUILD_SETBACK_TEST
+  "Build SmSetBackTest, a fillet diagnostic driver. \
+Off by default; it links the kernel directly and so has to be rebuilt whenever \
+the kernel is." OFF)
+
+if (SMLIB_BUILD_SETBACK_TEST)
+  add_executable (SmSetBackTest
+    "${SMLIB_ROOT}/setback_test/SmSetBackTest.cpp")
+
+  # Linked through the alias so the test compiles the headers the way an external
+  # consumer does, with the same pinned ABI definitions as the kernel.
+  target_link_libraries (SmSetBackTest PRIVATE SMLib::SMLib)
+
+  set_target_properties (SmSetBackTest PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF)
+
+  if (MSVC)
+    target_compile_options (SmSetBackTest PRIVATE /utf-8 /W3 /EHsc /bigobj)
+    target_compile_definitions (SmSetBackTest PRIVATE _CRT_SECURE_NO_WARNINGS)
+  endif()
+
+  add_dependencies (SmSetBackTest SMLib)
+endif()
